@@ -392,7 +392,7 @@ ol.leg li.vwl{color:#b9a7ff}
         <dt>8</dt><dd>Fib drawn on the impulse leg, and price is in the 50–100% zone.</dd>
         <dt>9</dt><dd>Price hasn't broken the 100% level.</dd>
         <dt>10</dt><dd>A strong engulfing candle closed inside the zone.</dd>
-        <dt>11</dt><dd>Stop is beyond the last structure point, and risk is 1–2%.</dd>
+        <dt>11</dt><dd>Stop is beyond the last structure point, and risk is 0.5–2% (same every trade).</dd>
         <dt>12</dt><dd>This is trade 1, or trade 2 after a win.</dd>
       </dl>
       <p class="sub" style="margin-top:12px"><b>In the trade:</b> breakeven at 1:1, then trail. No fixed target. <b>After the session:</b> journal every trade with a screenshot.</p>
@@ -596,7 +596,7 @@ var STAGES=[
 /* 10 */
 {t:"Risk + Daily Limit",mod:"V1 · Step 10",steps:[
  {t:"Risk the same every trade",
-  p:["Risk 1–2% of your account per trade. Pick what fits your personality and keep it the same every single trade.",
+  p:["Risk 0.5–2% of your account per trade, depending on you. Newer traders and funded accounts stay at 0.5–1%. Once you're consistent, you can go up to 1–2%. Whatever you pick, keep it the same every single trade.",
      "Your position size comes from the distance between entry and stop, never from how confident you feel."],
   ex:"$100,000 account, 1% risk = $1,000. Entry 4,122, stop 4,099 = $23 of risk per ounce, so size the trade to lose $1,000 if stopped.",
   q:["You feel extra confident about a setup. How much do you risk?",["The same as always","Double","Everything"],0,"Same risk every trade. Feelings don't change the size."]},

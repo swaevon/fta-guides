@@ -1,0 +1,873 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>FTA Order Flow Playbook</title></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* One-column reference tool. Setup → search → start-here → term accordions → suggest.
+   FTA brand = the FLOW STACK desk: deep green, mint light, beams running through it. */
+:root{
+  color-scheme:dark;
+  --bg:#081d19; --panel:#0c2722; --panel2:#0f2e28; --card:rgba(255,255,255,.04); --card2:rgba(255,255,255,.065);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.17);
+  --fg:#eaf5f1; --muted:#8fb8ac; --dim:#628f82;
+  --mint:#3fdc9a; --mintdim:rgba(63,220,154,.14); --mintglow:rgba(63,220,154,.35);
+  --gold:#e8c468; --golddim:rgba(232,196,104,.13);
+  --coral:#f0736b;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 72px;
+  position:relative;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--mint)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:8px}
+
+/* ---------- background: glow, dot grid, light streaks ---------- */
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx .glow{position:absolute;inset:0;background:radial-gradient(900px 520px at 50% -6%,#13402f 0%,transparent 64%),radial-gradient(700px 500px at 100% 100%,rgba(63,220,154,.06),transparent 70%)}
+.fx .grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.2px);background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%)}
+.fx .track{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(63,220,154,.07) 20%,rgba(63,220,154,.07) 80%,transparent)}
+.fx .track i{position:absolute;left:-1px;width:3px;height:200px;top:-220px;border-radius:3px;
+  background:linear-gradient(to bottom,transparent,rgba(63,220,154,.15) 30%,var(--mint) 85%,#fff 100%);
+  box-shadow:0 0 12px var(--mint),0 0 26px var(--mintglow);animation:fall var(--d,7s) linear infinite;animation-delay:var(--w,0s)}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 440px))}}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* ---------- beams (FLOW STACK) ---------- */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 1px rgba(63,220,154,.05),0 0 22px -6px var(--mintglow)}50%{box-shadow:0 0 0 1px rgba(63,220,154,.08),0 0 38px -4px var(--mintglow)}}
+.beam{border:1.5px solid transparent;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    conic-gradient(from var(--ang),rgba(63,220,154,.16) 0 58%,var(--mint) 76%,#ffffff 80%,var(--mint) 84%,rgba(63,220,154,.16) 97%) border-box;
+  animation:spin 4.2s linear infinite,breathe 3.4s ease-in-out infinite;animation-delay:var(--delay,0s)}
+.beam.gold{background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    conic-gradient(from var(--ang),rgba(232,196,104,.16) 0 58%,var(--gold) 76%,#fff 80%,var(--gold) 84%,rgba(232,196,104,.16) 97%) border-box}
+.rail{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent 0%,rgba(63,220,154,.12) 20%,rgba(63,220,154,.12) 80%,transparent 100%);position:relative;overflow:hidden}
+.rail::after{content:"";position:absolute;top:0;bottom:0;width:22%;left:-22%;background:linear-gradient(90deg,transparent,var(--mint),#fff,var(--mint),transparent);
+  box-shadow:0 0 14px var(--mint);animation:run 3.6s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes run{to{left:100%}}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mark{width:44px;height:44px;border-radius:13px;background:var(--mint);display:grid;place-items:center;flex:none;box-shadow:0 0 0 4px rgba(63,220,154,.12),0 0 28px var(--mintglow)}
+.mark svg{width:22px;height:22px}
+.brand{font-weight:800;font-size:25px;letter-spacing:-.025em;line-height:1.1}
+.brand span{color:var(--mint);text-shadow:0 0 22px var(--mintglow)}
+.brand small{display:block;font-size:13.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-top:3px}
+.count{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--mint);border:1px solid rgba(63,220,154,.35);border-radius:999px;padding:5px 12px;background:var(--mintdim)}
+
+/* ---------- setup ---------- */
+.setup{border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:22px}
+.setup h1{margin:0;font-size:clamp(27px,6vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.15;text-wrap:balance}
+.setup h1 em{font-style:normal;color:var(--mint);text-shadow:0 0 24px var(--mintglow)}
+.setup p{margin:0;color:var(--muted);max-width:58ch;font-size:17px}
+.q{display:flex;flex-direction:column;gap:10px}
+.qlab{font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mint)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{appearance:none;cursor:pointer;border:1px solid var(--line2);background:var(--card);color:var(--fg);border-radius:16px;padding:14px 18px;text-align:left;min-width:160px;flex:1 1 160px;transition:border-color .15s,background .15s,box-shadow .15s}
+.opt b{display:block;font-size:18px}
+.opt i{display:block;font-style:normal;font-size:14px;color:var(--muted);margin-top:3px}
+.opt:hover{border-color:rgba(63,220,154,.5)}
+.opt[aria-pressed="true"]{background:var(--mintdim);border-color:var(--mint);box-shadow:0 0 22px -6px var(--mintglow)}
+.opt[aria-pressed="true"] b{color:var(--mint)}
+.go{appearance:none;border:0;cursor:pointer;background:var(--mint);color:#06211a;font-weight:800;font-size:17px;padding:14px 26px;border-radius:999px;align-self:flex-start;box-shadow:0 0 26px -4px var(--mintglow)}
+.go:disabled{opacity:.35;cursor:default;box-shadow:none}
+
+/* ---------- profile, search ---------- */
+.profile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.pchip{font-weight:700;color:var(--fg);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:5px 13px}
+.link{appearance:none;background:none;border:0;color:var(--mint);cursor:pointer;font-size:15px;font-weight:700;padding:4px 2px}
+.searchbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding-block:10px;display:flex;flex-direction:column;gap:12px;
+  background:var(--bg);box-shadow:0 14px 18px -6px var(--bg)}
+.search{display:flex;align-items:center;gap:12px;border-radius:16px;padding:0 16px}
+.search svg{width:20px;height:20px;color:var(--mint);flex:none}
+.search input{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font:inherit;font-size:18px;padding:15px 0}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{outline:none}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cats::-webkit-scrollbar{display:none}
+.cat{appearance:none;cursor:pointer;white-space:nowrap;border:1px solid var(--line2);background:rgba(8,29,25,.7);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:14.5px;font-weight:600}
+.cat[aria-pressed="true"]{background:var(--mintdim);color:var(--mint);border-color:var(--mint);box-shadow:0 0 16px -4px var(--mintglow)}
+.prog{display:flex;align-items:center;gap:12px}
+.pbar{flex:1;height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.pbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fa673,var(--mint),#b9ffe0);border-radius:999px;box-shadow:0 0 12px var(--mint);transition:width .5s}
+.pnum{font-family:var(--mono);font-size:13.5px;color:var(--muted);white-space:nowrap}
+
+/* ---------- start here ---------- */
+.start{border-radius:20px;padding:20px;--delay:-1.4s}
+/* ---------- path + walk-through ---------- */
+.browse{display:flex;flex-direction:column;gap:20px}
+.path{border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px;--delay:-1.4s}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mint)}
+.path h2{margin:0;font-size:clamp(24px,5.5vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.path .sub{margin:0;color:var(--muted);font-size:16px}
+.cont{appearance:none;cursor:pointer;text-align:left;display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--mint);background:linear-gradient(135deg,rgba(63,220,154,.22),rgba(63,220,154,.07));color:var(--fg);border-radius:18px;padding:16px 18px;box-shadow:0 0 30px -8px var(--mintglow)}
+.cont .ci{flex:1;min-width:0}
+.cont small{display:block;font-size:13.5px;color:var(--mint);font-weight:700;letter-spacing:.04em}
+.cont b{display:block;font-size:20px;font-weight:800;letter-spacing:-.015em;margin-top:2px}
+.cont .arrow{width:44px;height:44px;border-radius:50%;background:var(--mint);display:grid;place-items:center;flex:none;box-shadow:0 0 18px var(--mintglow)}
+.cont .arrow svg{width:20px;height:20px}
+.stages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stage{appearance:none;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--fg);border-radius:15px;padding:12px 14px}
+.stage:hover:not(:disabled){border-color:rgba(63,220,154,.5)}
+.stage:disabled{cursor:default;opacity:.55}
+.snum{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:14px;background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line2)}
+.stage.done .snum{background:var(--mint);color:#06211a;border-color:var(--mint);box-shadow:0 0 12px var(--mintglow)}
+.stage.cur .snum{border-color:var(--mint);color:var(--mint);box-shadow:0 0 0 3px var(--mintdim)}
+.sinfo{flex:1;min-width:0}
+.sinfo b{display:block;font-size:17px;font-weight:700}
+.sinfo span{display:block;font-size:13.5px;color:var(--muted)}
+.sbar2{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.sbar2 i{display:block;height:100%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.lock{width:18px;height:18px;color:var(--dim);flex:none}
+.divider{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
+.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,196,104,.4),transparent)}
+.lookup{margin:6px 0 0;font-size:20px;font-weight:800;letter-spacing:-.015em}
+.lookup span{display:block;font-size:14.5px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+.walk{border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.wtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wtop .link{font-size:15px}
+.wstage{margin-left:auto;font-size:13.5px;color:var(--muted);font-weight:600}
+.dots{display:flex;gap:5px}
+.dots i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.1)}
+.dots i.ok{background:var(--mint);box-shadow:0 0 8px var(--mintglow)}
+.dots i.now{background:rgba(63,220,154,.45)}
+.wstep{font-family:var(--mono);font-size:13.5px;color:var(--mint);letter-spacing:.06em}
+.walk h2{margin:-8px 0 0;font-size:clamp(28px,7vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.12;text-wrap:balance}
+.check{border:1px solid rgba(232,196,104,.4);border-radius:16px;padding:16px;background:rgba(232,196,104,.05);display:flex;flex-direction:column;gap:10px}
+.check .blab{margin:0}
+.check .cq{margin:0;font-size:18px;font-weight:700;line-height:1.45}
+.ans{appearance:none;cursor:pointer;text-align:left;border:1px solid var(--line2);background:rgba(0,0,0,.2);color:var(--fg);border-radius:13px;padding:13px 15px;font-size:16.5px;font-weight:600;display:flex;gap:10px;align-items:center}
+.ans:hover:not(:disabled){border-color:rgba(232,196,104,.6)}
+.ans:disabled{cursor:default}
+.ans .k{font-family:var(--mono);font-size:13px;color:var(--muted);width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;flex:none}
+.ans.right{border-color:var(--mint);background:var(--mintdim);color:var(--mint)}
+.ans.right .k{background:var(--mint);color:#06211a;border-color:var(--mint)}
+.ans.wrong{border-color:rgba(240,115,107,.6);background:rgba(240,115,107,.08);color:var(--coral)}
+.fb{font-size:15.5px;min-height:1.2em;margin:0}
+.fb.ok{color:var(--mint)} .fb.no{color:var(--coral)}
+.wnav{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.next{appearance:none;border:0;cursor:pointer;background:var(--mint);color:#06211a;font-weight:800;font-size:17px;padding:14px 26px;border-radius:999px;box-shadow:0 0 26px -4px var(--mintglow);margin-left:auto}
+.next:disabled{opacity:.3;cursor:default;box-shadow:none}
+.prev{appearance:none;cursor:pointer;background:none;border:1px solid var(--line2);color:var(--fg);border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px}
+.done-card{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:12px 4px}
+.done-card .big{width:72px;height:72px;border-radius:50%;background:var(--mint);display:grid;place-items:center;box-shadow:0 0 0 8px var(--mintdim),0 0 40px var(--mintglow)}
+.done-card .big svg{width:34px;height:34px}
+.done-card h2{margin:6px 0 0}
+.done-card p{margin:0;color:var(--muted);max-width:44ch}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.shead b{font-size:19px;font-weight:800}
+.shead span{font-size:14.5px;color:var(--muted)}
+.steps{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s}
+.step{appearance:none;cursor:pointer;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--fg);border-radius:999px;padding:7px 15px 7px 7px;font-size:15px;font-weight:600}
+.step:hover{border-color:rgba(63,220,154,.5)}
+.step::before{content:counter(s);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.step.done::before{content:"\2713";background:var(--mint);color:#06211a;box-shadow:0 0 10px var(--mintglow)}
+
+/* ---------- list ---------- */
+.group{display:flex;flex-direction:column;gap:10px}
+.ghead{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin:14px 2px 2px}
+.ghead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(63,220,154,.35),transparent)}
+details.term{border:1.5px solid var(--line);border-radius:16px;background:rgba(12,39,34,.72);transition:border-color .15s;scroll-margin-top:170px}
+details.term:hover{border-color:rgba(63,220,154,.3)}
+details.term[open]{border-color:transparent;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    conic-gradient(from var(--ang),rgba(63,220,154,.18) 0 58%,var(--mint) 76%,#fff 80%,var(--mint) 84%,rgba(63,220,154,.18) 97%) border-box;
+  animation:spin 4.2s linear infinite,breathe 3.4s ease-in-out infinite}
+details.term summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 16px}
+details.term summary::-webkit-details-marker{display:none}
+.tname{font-weight:700;font-size:18.5px;min-width:0;letter-spacing:-.01em}
+.tname mark{background:var(--golddim);color:var(--gold);border-radius:3px;padding:0 1px}
+.tags{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.tag.lv{color:var(--mint);border-color:rgba(63,220,154,.35)}
+.tag.cf{color:var(--gold);border-color:rgba(232,196,104,.45)}
+@media (max-width:560px){.tag.mk{display:none}}
+.tick{width:11px;height:11px;border-radius:50%;flex:none;border:1.5px solid var(--dim)}
+.tick.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 10px var(--mint)}
+.chev{width:18px;height:18px;color:var(--muted);flex:none;transition:transform .2s}
+details.term[open] .chev{transform:rotate(180deg);color:var(--mint)}
+.body{padding:0 16px 18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.def{margin:0;font-size:20px;font-weight:600;line-height:1.5;max-width:62ch;letter-spacing:-.01em}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(0,0,0,.2);min-width:0}
+.blab{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.box p{margin:0;max-width:64ch;font-size:16.5px}
+.box p+p{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.box p b{color:var(--gold);font-weight:700;font-family:var(--mono);font-size:.88em;letter-spacing:.02em;margin-right:4px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.cmp{grid-template-columns:1fr}}
+.cmp .box .blab{color:var(--mint)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.calc label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted);font-weight:600}
+.calc input,.calc select{background:var(--bg);border:1px solid var(--line2);color:var(--fg);border-radius:11px;padding:11px 12px;font:inherit;font-family:var(--mono);font-size:16px;min-width:0;width:100%}
+.calc input:focus,.calc select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px var(--mintdim)}
+.out{grid-column:1/-1;font-family:var(--mono);font-size:16px;color:var(--mint);background:var(--mintdim);border:1px solid rgba(63,220,154,.3);border-radius:12px;padding:12px 14px;text-shadow:0 0 14px var(--mintglow)}
+.calcbox{border-color:rgba(63,220,154,.25)}
+.calcbox .blab{color:var(--mint)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vid{display:inline-flex;align-items:center;gap:11px;text-decoration:none;border:1px solid rgba(63,220,154,.5);background:var(--mintdim);color:var(--fg);border-radius:14px;padding:10px 16px 10px 10px;font-weight:600;font-size:15.5px}
+.vid:hover{box-shadow:0 0 20px -4px var(--mintglow)}
+.vid .play{width:30px;height:30px;border-radius:50%;background:var(--mint);display:grid;place-items:center;flex:none;box-shadow:0 0 12px var(--mintglow)}
+.vid .play svg{width:12px;height:12px}
+.vid small{color:var(--muted);font-weight:500}
+.soon{font-size:15px;color:var(--muted);border:1px dashed var(--line2);border-radius:14px;padding:10px 16px}
+.mod{font-size:15px;color:var(--fg);border:1px solid var(--line2);border-radius:14px;padding:10px 16px;background:var(--card)}
+.mod b{color:var(--mint)}
+.rel{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:14px;color:var(--muted)}
+.rel button{appearance:none;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--fg);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.rel button:hover{border-color:rgba(63,220,154,.5)}
+.rel button.cf{border-color:rgba(232,196,104,.55);color:var(--gold)}
+.learn{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted);cursor:pointer;width:fit-content}
+.learn input{width:19px;height:19px;accent-color:var(--mint)}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;border:1px dashed var(--line2);border-radius:16px;font-size:16px}
+.all{appearance:none;cursor:pointer;background:rgba(8,29,25,.7);border:1px solid var(--line2);color:var(--fg);border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px;align-self:center}
+
+.candlelink{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--fg);border-radius:18px;padding:16px 18px;--delay:-2s}
+.cl-ico{width:42px;height:42px;border-radius:12px;background:var(--gold);display:grid;place-items:center;flex:none}
+.cl-ico svg{width:20px;height:20px}
+.cl-txt{flex:1;min-width:0}.cl-txt b{display:block;font-size:18px}.cl-txt span{display:block;font-size:14.5px;color:var(--muted)}
+.cl-go{font-size:22px;color:var(--gold)}
+/* ---------- suggest ---------- */
+.suggest{border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;--delay:-2.6s}
+.suggest b{font-size:20px}
+.suggest p{margin:0;color:var(--muted);font-size:16px}
+.sform{display:flex;gap:10px;flex-wrap:wrap}
+.sform input{flex:1 1 230px;min-width:0;background:var(--bg);border:1px solid var(--line2);color:var(--fg);border-radius:13px;padding:13px 14px;font:inherit;font-size:16.5px}
+.sform input:focus{outline:none;border-color:var(--mint)}
+.sform button{appearance:none;border:0;cursor:pointer;background:var(--mint);color:#06211a;font-weight:800;font-size:16px;border-radius:13px;padding:13px 22px;box-shadow:0 0 22px -6px var(--mintglow)}
+.sform button:disabled{opacity:.45;cursor:default}
+.smsg{font-size:15px;color:var(--mint);min-height:1em}
+.foot{text-align:center;color:var(--dim);font-size:13.5px;max-width:62ch;margin:0 auto}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .beam,.walk,details.term[open],.rail::after,.fx .track i{animation:none!important}
+  .fx .track i{display:none}
+}
+
+.sway{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg);border:1px solid rgba(244,196,88,.55);background:linear-gradient(135deg,rgba(244,196,88,.14),rgba(244,196,88,.04));border-radius:16px;padding:12px 14px;margin:14px 0}
+.sway .play{width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none;box-shadow:0 0 14px rgba(244,196,88,.45)}
+.sway .play svg{width:13px;height:13px}
+.sway>span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sway b{font-size:15.5px}.sway small{color:var(--muted);font-size:13.5px}
+.sway .sgo{color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
+.sway.soonw{border-style:dashed;opacity:.85}.sway.soonw .play{background:var(--line2);box-shadow:none}
+/* ===== candle guide additions ===== */
+.home{display:flex;flex-direction:column;gap:20px}
+.card{border:1px solid var(--line);border-radius:20px;padding:20px;background:rgba(12,39,34,.72);display:flex;flex-direction:column;gap:12px}
+.card.beam{border:1.5px solid transparent}
+.h2{margin:0;font-size:clamp(22px,5vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.eyebrow.gold{color:var(--gold)}
+.path .prog{margin-top:-4px}
+.figbox{margin:0;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.22);padding:12px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;overflow-x:auto}
+.figbox figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:60ch}
+svg.fig{width:100%;height:auto;display:block}
+svg.fig text{font-family:var(--sans)}
+svg.fig .nt{font-size:11.5px;fill:#eaf5f1;font-weight:600}
+svg.fig .lvt{font-size:10.5px;fill:var(--gold);font-weight:700}
+svg.fig .tg{font-size:10.5px;fill:var(--muted);font-family:var(--mono)}
+svg.fig .glowc{filter:drop-shadow(0 0 6px rgba(63,220,154,.45))}
+.walk .para{margin:0;font-size:16.5px;color:#cfe3dc;max-width:64ch}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:620px){.builder{grid-template-columns:1fr}}
+.sliders{display:flex;flex-direction:column;gap:12px}
+.sliders label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;font-weight:700;color:var(--muted)}
+.sliders .sv{margin-left:auto;font-family:var(--mono);color:var(--fg);font-weight:600}
+.sliders input{width:100%;accent-color:var(--mint)}
+.read{border:1px solid rgba(63,220,154,.35);background:var(--mintdim);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.read b{color:var(--mint);font-size:16px}
+.read span{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:14px;color:var(--muted)}
+.presets button,.btn{appearance:none;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--fg);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+.presets button:hover,.btn:hover{border-color:rgba(63,220,154,.5)}
+.btn{align-self:center;padding:11px 20px;font-size:15px;font-weight:700;background:var(--mintdim);border-color:rgba(63,220,154,.5)}
+.libwrap{display:flex;flex-direction:column;gap:12px}
+.lib{display:flex;flex-direction:column;gap:10px}
+details.pat{border:1.5px solid var(--line);border-radius:16px;background:rgba(12,39,34,.72)}
+details.pat[open]{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--ang),rgba(63,220,154,.18) 0 58%,var(--mint) 76%,#fff 80%,var(--mint) 84%,rgba(63,220,154,.18) 97%) border-box;animation:spin 4.2s linear infinite,breathe 3.4s ease-in-out infinite}
+details.pat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 14px}
+details.pat summary::-webkit-details-marker{display:none}
+.pmini{width:62px;flex:none}
+.pmini{display:flex;justify-content:center}
+.pmini svg{height:52px!important;width:auto!important;max-width:none!important}
+.pinfo{flex:1;min-width:0}
+.pinfo b{display:block;font-size:17.5px}
+.pinfo span{display:block;font-size:13.5px;color:var(--muted)}
+details.pat .chev{width:18px;height:18px;color:var(--muted);flex:none;transition:transform .2s}
+details.pat[open] .chev{transform:rotate(180deg);color:var(--mint)}
+.pbody{padding:0 14px 16px;display:flex;flex-direction:column;gap:12px}
+.pdl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:15.5px}
+@media (max-width:560px){.pdl{grid-template-columns:1fr;gap:2px}.pdl dd{margin-bottom:8px}}
+.pdl dt{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);padding-top:3px}
+.pdl dt.trap{color:var(--coral)}
+.pdl dd{margin:0}
+.gl{align-items:flex-start}
+.gl b{font-size:18px}
+.glink{font-weight:700;text-decoration:none;border:1px solid rgba(63,220,154,.5);background:var(--mintdim);border-radius:999px;padding:9px 16px}
+@media (prefers-reduced-motion:reduce){details.pat[open]{animation:none}}
+svg.fig .nb{font-size:10px;font-weight:800;fill:#06211a;font-family:var(--mono)}
+ol.leg{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:14.5px;font-weight:600}
+ol.leg li{display:flex;align-items:center;gap:7px}
+ol.leg li span{width:20px;height:20px;border-radius:50%;background:#eaf5f1;color:#06211a;font-family:var(--mono);font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+ol.leg li.lvl span{width:20px;height:0;border-radius:0;border-top:2px dashed var(--gold);background:none}
+ol.leg li.lvl{color:var(--gold)}
+svg.fig{max-height:300px}
+
+svg.fig .swl{font-size:11px;font-weight:800;font-family:var(--mono)}
+ol.leg li.bos span{background:none;color:var(--gold);font-size:14px}
+ol.leg li.vwl span{width:20px;height:0;border-radius:0;border-top:2px dotted #b9a7ff;background:none}
+ol.leg li.vwl{color:#b9a7ff}
+.dopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+.dfoot .btn{align-self:auto}
+
+.sway{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg);border:1px solid rgba(244,196,88,.55);background:linear-gradient(135deg,rgba(244,196,88,.14),rgba(244,196,88,.04));border-radius:16px;padding:12px 14px;margin:14px 0}
+.sway .play{width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none;box-shadow:0 0 14px rgba(244,196,88,.45)}
+.sway .play svg{width:13px;height:13px}
+.sway>span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sway b{font-size:15.5px}.sway small{color:var(--muted);font-size:13.5px}
+.sway .sgo{color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
+.sway.soonw{border-style:dashed;opacity:.85}.sway.soonw .play{background:var(--line2);box-shadow:none}
+.dtxt{margin:6px 0 0;font-size:17px;line-height:1.55;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left}
+</style>
+<div class="fx" aria-hidden="true">
+  <div class="glow"></div><div class="grid"></div>
+  <span class="track" style="left:7%"><i style="--d:8.5s;--w:-1s"></i></span>
+  <span class="track" style="left:23%"><i style="--d:11s;--w:-6s"></i></span>
+  <span class="track" style="left:41%"><i style="--d:9.5s;--w:-3.5s"></i></span>
+  <span class="track" style="left:62%"><i style="--d:12s;--w:-8s"></i></span>
+  <span class="track" style="left:80%"><i style="--d:7.5s;--w:-2.5s"></i></span>
+  <span class="track" style="left:94%"><i style="--d:10.5s;--w:-5s"></i></span>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M1.5 12.5 5 7l3 3 3.5-6 3 4" stroke="#06211a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="brand">FTA <span>Order Flow Playbook</span><small>Flow Trading Academy · Read the flow · Confirm · Execute</small></span>
+    <span class="count" id="count"></span>
+  </header>
+  <div class="rail" aria-hidden="true"></div>
+
+  <section class="walk beam" id="walk" hidden aria-live="polite"></section>
+
+  <div class="home" id="home">
+    <section class="path beam" id="start">
+      <span class="eyebrow">Start here</span>
+      <h2 id="pathtitle">Learn order flow step by step</h2>
+      <p class="sub">Read the flow, confirm, execute. What order flow is, balance and imbalance, volume profile, the footprint, big trades, delta and CVD, absorption and exhaustion, and how it all plugs into V1 and V2. Each lesson opens with a video. Then read each step, check the drawing, answer the quick check, and the next step unlocks.</p>
+      <div class="prog"><span class="pbar"><span id="pfill"></span></span><span class="pnum" id="pnum"></span></div>
+      <button type="button" class="cont" id="cont"></button>
+      <ol class="stages" id="stages"></ol>
+    </section>
+
+    <section class="card beam gold" style="--delay:-1.2s">
+      <span class="eyebrow gold">Drill</span>
+      <h2 class="h2">Who's in control?</h2>
+      <p class="sub">Six footprint reads. Buyers, sellers, or someone soaking it up?</p>
+      <figure class="figbox" id="d_fig"></figure>
+      <div class="dopts" id="d_opts">
+        <button type="button" class="ans" data-a="buyers">Buyers</button><button type="button" class="ans" data-a="sellers">Sellers</button><button type="button" class="ans" data-a="absorb">Absorption / exhaustion</button>
+      </div>
+      <p class="fb" id="d_fb" aria-live="polite"></p>
+      <div class="dfoot"><span id="d_n"></span><button type="button" class="btn" id="d_next" hidden>Next scenario →</button></div>
+    </section>
+
+    <section class="card">
+      <span class="eyebrow">Cheat sheet</span>
+      <h2 class="h2">The terms</h2>
+      <dl class="pdl">
+        <dt>POC</dt><dd>Point of control: the most traded price.</dd>
+        <dt>VAH / VAL</dt><dd>Top and bottom of the value area, where about 70% of the volume traded.</dd>
+        <dt>HVN / LVN</dt><dd>High and low volume nodes. Price slows at HVNs and moves fast through LVNs.</dd>
+        <dt>Delta</dt><dd>Aggressive buying minus aggressive selling.</dd>
+        <dt>CVD</dt><dd>Cumulative volume delta: the running total of delta. Used for management only.</dd>
+        <dt>Imbalance</dt><dd>One side outweighs the other by about 300% on the diagonal. Used for confirmation.</dd>
+        <dt>Bubbles</dt><dd>Unusually large aggressive trades. The trigger, when they print at your level.</dd>
+        <dt class="trap">Absorption</dt><dd>Heavy aggression, but price doesn't move. Passive orders are soaking it up.</dd>
+        <dt class="trap">Exhaustion</dt><dd>Aggression dries up at the extreme of a move.</dd>
+      </dl>
+    </section>
+
+    <section class="card gl">
+      <b>Keep going</b>
+      <p class="sub">Put the flow to work: V2 uses it as the trigger, V1 as a filter.</p>
+      <div class="row"><a class="glink" href="../v2/" target="_blank" rel="noopener">V2 Setup Guide →</a><a class="glink" href="../v1/" target="_blank" rel="noopener">V1 Setup Guide →</a><a class="glink" href="../all-together/" target="_blank" rel="noopener">Putting It All Together →</a></div>
+    </section>
+
+    <p class="foot">Read order flow on GC (COMEX gold futures), where every contract is reported. Drawings use gold prices for illustration. Videos are from outside creators. Education only, not financial advice.</p>
+  </div>
+
+</div>
+<script>
+/* ================= FTA MARKET STRUCTURE GUIDE — CONTENT =================
+   Figures: g = {p:[pivot prices], n: candles per leg} draws a price path through the pivots.
+   sw = labels for each pivot (HH, HL, LH, LL, H, L or ""), zz = draw the swing line,
+   lv = levels {v,t}, zone = {a,b,t}, notes = {i,on,t} (candle index), tags = labels under candles,
+   bos = {v, t} draws a break-of-structure marker, c = explicit candles [o,h,l,c] (overrides g).
+   q = [question, [answers], right index, why]. */
+
+/* ================= FTA ORDER FLOW PLAYBOOK — CONTENT ================= */
+var CFG={key:"fta.orderflow.v1",exLab:"On gold",drillUnit:"Scenario",
+  startTitle:"Learn order flow step by step",
+  doneTitle:"Guide complete. You can read the flow.",
+  doneMsg:"That's the whole Order Flow Playbook. Use the drill below to sharpen your read, then practice on replay before you use it live."};
+var VIDEOS={
+  of101:{u:"https://www.youtube.com/watch?v=JtFHBRX9tWs",t:"Order flow and the footprint chart for beginners",src:"YouTube"},
+  amt:{u:"https://www.youtube.com/watch?v=YUxcTdXD1d4",t:"How and why the market moves: auction market theory",src:"YouTube"},
+  vp:{u:"https://www.youtube.com/watch?v=1oKuiyZBlzQ",t:"Volume Profile 101: POC, VAH and VAL explained",src:"YouTube"},
+  fp:{u:"https://www.youtube.com/watch?v=qFR68YGq2nI",t:"Footprint chart explained for beginners",src:"YouTube"},
+  imb:{u:"https://www.youtube.com/watch?v=eqfKeHNGAzo",t:"Stacked imbalances in the two-way auction",src:"orderflows.com"},
+  cvd:{u:"https://www.youtube.com/watch?v=zyESydYaySE",t:"CVD explained from zero: delta, divergences, absorption",src:"YouTube"},
+  abs:{u:"https://www.youtube.com/watch?v=Zfck9lGnvow",t:"Absorption vs exhaustion on the footprint",src:"YouTube"},
+  tape:{u:"https://www.youtube.com/watch?v=M_p2k4uvRKc",t:"How to read the tape: delta, CVD, footprint, absorption",src:"YouTube"}
+};
+var STAGES=[
+/* 1 */
+{t:"What Order Flow Is",mod:"Order Flow · Lesson 1",v:"of101",steps:[
+ {t:"Every trade has two sides",
+  p:["Every trade needs a buyer and a seller. One side is passive: they left a limit order sitting on the book and waited. The other side is aggressive: they hit a market order and took the price right now.",
+     "Order flow is reading who is being aggressive, where, and how much. It shows you the fight behind the candle."],
+  ex:"A trader sells 20 contracts at market into a resting buy order at 4,120. The seller is the aggressor; the buyer was passive.",
+  q:["In order flow, who is the aggressor?",["The side that used a market order","The side with a limit order","Whoever has the bigger account"],0,"Market orders are aggression. Limit orders wait."]},
+ {t:"Why we read GC futures",
+  p:["Spot gold (XAUUSD) on a CFD account has no central exchange, so its volume isn't real market volume. Gold futures (GC) trade on COMEX, where every contract is reported.",
+     "So you read order flow on GC, even if you execute on a spot or CFD prop account. Same market, real volume."],
+  ex:"Your chart shows GC on the order flow platform for the read, and you place the trade on your XAUUSD prop account.",
+  q:["Why read order flow on GC instead of spot XAUUSD?",["GC has real, centralized exchange volume","GC is always cheaper","Spot gold doesn't move"],0,"COMEX reports every contract. That's real volume."]},
+ {t:"Order flow confirms. It doesn't decide.",
+  p:["Direction comes from your macro read and structure. The setup comes from V1 or V2. Order flow is the last check: is real aggression showing up where your setup says it should?",
+     "Order flow in the middle of nowhere is noise. Order flow at your level is information."],
+  ex:"Big buy prints at a random price mid-range: ignore. Big buy prints at the failed VAL in a V2 setup: that's your trigger.",
+  q:["When does order flow matter most?",["At your planned level, inside a setup","Anywhere on the chart, all day","Only after the trade is closed"],0,"Location first, then the flow."]}
+]},
+/* 2 */
+{t:"Balance and Imbalance",mod:"Order Flow · Lesson 2",v:"amt",steps:[
+ {t:"Markets rotate or move",
+  p:["Auction market theory says price is always doing one of two things: rotating in balance around a fair price, or moving out of balance to find a new one.",
+     "Balance days are V2 days. Out-of-balance trend days are V1 days. Order flow helps you see which one is really happening."],
+  fig:{g:{p:[4110,4126,4112,4125,4113,4126,4120,4136,4130,4148],n:2},lv:[{v:4126,t:"Top of balance"},{v:4112,t:"Bottom of balance"}]},
+  cap:"Rotation inside balance, then a break out to find new value.",
+  ex:"Gold rotates 4,112–4,126 all morning, then breaks out and builds higher to 4,148.",
+  q:["What are the two states of the market?",["Balance and imbalance","Up and down","Open and closed"],0,"Rotating in value, or leaving to find new value."]},
+ {t:"Acceptance vs rejection",
+  p:["When price leaves value and volume builds out there (it trades and holds), that's acceptance: a new fair price is forming.",
+     "When price leaves value and snaps right back with little volume traded outside, that's rejection. Rejection is the heart of V2."],
+  fig:{c:[[4120,4124,4119,4123],[4123,4129,4122,4127],[4127,4128,4121,4122],[4122,4123,4118,4119]],lv:[{v:4126,t:"VAH"}],notes:[{i:1,on:"h",t:"Quick poke above"},{i:2,on:"c",t:"Back inside: rejection"}]},
+  cap:"Out and straight back: rejection.",
+  ex:"Gold pokes to 4,129 above the 4,126 VAH, barely trades there, then closes back at 4,122.",
+  q:["Price leaves value and snaps right back with little volume outside. That's…",["Rejection","Acceptance","A new trend"],0,"Quick return with little trade outside = rejection."]}
+]},
+/* 3 */
+{t:"Volume Profile",mod:"Order Flow · Lesson 3",v:"vp",steps:[
+ {t:"POC, VAH, VAL",
+  p:["A volume profile is a sideways histogram of how much traded at each price. The value area holds about 70% of the volume. The VAH and VAL are its top and bottom.",
+     "The POC is the single most traded price."],
+  fig:{g:{p:[4110,4128,4112,4127,4111,4129,4113],n:2},lv:[{v:4126,t:"VAH"},{v:4119,t:"POC"},{v:4113,t:"VAL"}],zone:{a:4126,b:4113}},
+  cap:"70% of the volume lives between VAH and VAL.",
+  ex:"Profile: VAH 4,126, POC 4,119, VAL 4,113.",
+  q:["About how much volume does the value area hold?",["About 70%","About 10%","100%"],0,"Roughly 70%."]},
+ {t:"HVN and LVN",
+  p:["A high volume node (HVN) is a fat part of the profile where lots traded. Price tends to slow down and rotate there.",
+     "A low volume node (LVN) is a thin part where little traded. Price tends to move through it quickly, or reject from it."],
+  ex:"Heavy volume at 4,118–4,121 (HVN), almost nothing at 4,130 (LVN). Price flies through 4,130 and sticks around 4,120.",
+  q:["What does price usually do at a low volume node?",["Moves through quickly or rejects","Stops for hours","Nothing ever happens there"],0,"Thin areas get traded through fast."]},
+ {t:"Profile shapes",
+  p:["D-shape: fat in the middle, thin at the edges. That's balance, which is V2 territory.",
+     "P-shape (fat at the top) or b-shape (fat at the bottom) means value moved in one direction during the session. Read it together with structure."],
+  ex:"Yesterday's profile is a clean D with the POC in the middle. Expect rotation and look for V2 at the edges.",
+  q:["A D-shaped profile usually means…",["Balance","A strong trend","A news spike"],0,"D = balanced day."]}
+]},
+/* 4 */
+{t:"The Footprint Chart",mod:"Order Flow · Lesson 4",v:"fp",steps:[
+ {t:"Inside the candle",
+  p:["A footprint chart splits each candle into price levels and shows two numbers at each one: volume traded on the bid (aggressive sellers) × volume traded on the ask (aggressive buyers).",
+     "It's an X-ray of the candle: who was aggressive at every price."],
+  ex:"At 4,120 the footprint shows 85 × 210: 85 contracts sold at market, 210 bought at market.",
+  q:["In a bid × ask footprint, the ask number shows…",["Aggressive buying","Aggressive selling","Open interest"],0,"Ask = buyers lifting the offer. Bid = sellers hitting the bid."]},
+ {t:"Delta",
+  p:["Delta = ask volume minus bid volume. Positive delta means buyers were more aggressive. Negative delta means sellers were.",
+     "Each candle has its own delta, and you can see delta at each price inside it too."],
+  ex:"A 5-minute candle: 1,400 bought at market, 900 sold at market. Delta = +500.",
+  q:["Ask volume 900, bid volume 1,400. What's the delta?",["−500","+500","2,300"],0,"900 − 1,400 = −500. Sellers were more aggressive."]},
+ {t:"Imbalances",
+  p:["An imbalance is when one side massively outweighs the other at neighbouring prices. A common setting is 300%: buyers at one price traded three times what sellers traded at the price below.",
+     "Stacked imbalances (three or more in a row) show strong one-sided aggression. In this system, footprint imbalance is your confirmation."],
+  ex:"At 4,121, 4,122 and 4,123 buyers traded 3× to 5× what sellers did on the diagonal. That's a stacked buy imbalance.",
+  q:["In the FTA order flow hierarchy, what is footprint imbalance used for?",["Confirmation","Direction","Trade management"],0,"Bubbles trigger, imbalance confirms, CVD manages."]}
+]},
+/* 5 */
+{t:"Big Trades",mod:"Order Flow · Lesson 5",v:"imb",steps:[
+ {t:"The bubbles",
+  p:["Order flow platforms can mark unusually large aggressive trades as bubbles on the chart. A big bubble means someone with size just hit the market.",
+     "In this system, big-trade bubbles at your level are the trigger."],
+  fig:{c:[[4120,4124,4119,4123],[4123,4126,4122,4125],[4125,4127,4119,4120]],lv:[{v:4126,t:"Failed edge"}],notes:[{i:2,on:"h",t:"Big sell bubbles at the edge: trigger"}]},
+  cap:"Large sell prints right at the level.",
+  ex:"Back at the 4,126 failed VAH, three large sell bubbles print in a row. That's the V2 short trigger.",
+  q:["In the FTA hierarchy, what are big-trade bubbles?",["The trigger","Trade management","Decoration"],0,"Bubbles at the level = trigger."]},
+ {t:"The hierarchy",
+  p:["Big-trade bubbles = trigger. Footprint imbalance = confirmation. CVD = management only.",
+     "You never enter on CVD alone, and you never enter on a bubble that isn't at your level."],
+  ex:"Bubbles at the failed VAL (trigger), a stacked buy imbalance in the same candle (confirmation), then CVD keeps rising while you hold (management).",
+  q:["What is CVD used for in this system?",["Managing the trade only","The entry trigger","Picking direction"],0,"CVD is management only."]}
+]},
+/* 6 */
+{t:"Delta and CVD",mod:"Order Flow · Lesson 6",v:"cvd",steps:[
+ {t:"Cumulative delta",
+  p:["CVD (cumulative volume delta) adds every candle's delta into a running total. It rises when buyers keep winning and falls when sellers do.",
+     "It shows whether aggression is building behind a move or fading."],
+  ex:"Over five candles the deltas are +200, +350, −50, +400, +300. CVD climbs from 0 to +1,200.",
+  q:["CVD is…",["A running total of delta","The price of the POC","The number of trades"],0,"Add each bar's delta to the last total."]},
+ {t:"Divergence",
+  p:["If price makes a new high but CVD makes a lower high, fewer aggressive buyers are pushing the new high. That's weakness.",
+     "Same in reverse at the lows. Divergence at a failed edge supports a V2 fade."],
+  fig:{g:{p:[4110,4124,4116,4130,4122,4132],n:2},sw:["","H","","HH","","HH"],zz:true,lv:[{v:4130,t:"Price higher high, CVD lower high"}]},
+  cap:"Price pushes higher while CVD doesn't follow.",
+  ex:"Gold makes 4,130 then 4,132, but CVD peaks lower on the second push. Buyers are running out.",
+  q:["Price makes a higher high but CVD makes a lower high. That suggests…",["The buying is weakening","Buyers are getting stronger","Nothing at all"],0,"Less aggression behind the new high."]},
+ {t:"Managing with CVD",
+  p:["Once you're in, CVD helps you manage. If you're long and CVD keeps rising, the aggression is still with you.",
+     "If CVD rolls over hard against you, aggression has flipped. Tighten your stop or step aside, based on your plan."],
+  ex:"Long from the failed VAL. CVD climbs as price moves to the POC. Near the POC, CVD stalls and turns down. You exit at the target.",
+  q:["You're long and CVD rolls over hard. What does it tell you?",["Aggression is flipping against you","Add more size","Ignore it"],0,"CVD is your management read."]}
+]},
+/* 7 */
+{t:"Absorption and Exhaustion",mod:"Order Flow · Lesson 7",v:"abs",steps:[
+ {t:"Absorption",
+  p:["Absorption is when lots of aggressive orders hit a level and price doesn't move. Big passive orders on the other side are soaking it all up.",
+     "Effort without result. Heavy selling into a level that won't break often means buyers are defending it."],
+  fig:{c:[[4116,4118,4113,4114],[4114,4115,4112,4113],[4113,4114,4112,4113],[4113,4119,4112,4118]],lv:[{v:4112,t:"Level holding"}],notes:[{i:1,on:"l",t:"Heavy selling, price won't drop"},{i:3,on:"c",t:"Buyers take over"}]},
+  cap:"Sellers keep hitting 4,112, price won't go lower.",
+  ex:"Over three candles, 2,000+ contracts sell at market into 4,112. Price doesn't break. Then it lifts.",
+  q:["Heavy aggressive selling, but price won't go lower. That's…",["Absorption","Exhaustion","A breakout"],0,"Effort with no result = absorption."]},
+ {t:"Exhaustion",
+  p:["Exhaustion is the opposite: at the end of a move, aggression dries up. The last push makes a new extreme on very little volume, and there's nobody left to keep it going.",
+     "Often the footprint shows tiny numbers at the very high or low."],
+  ex:"Gold pushes to 4,131 above the VAH, but only 12 contracts trade at the top tick. Buyers are spent.",
+  q:["A new high prints on tiny volume at the top. That's…",["Exhaustion","Absorption","Acceptance"],0,"Nobody left to push it."]}
+]},
+/* 8 */
+{t:"Order Flow in the FTA System",mod:"Order Flow · Lesson 8",v:"tape",steps:[
+ {t:"In V2",
+  p:["V2's trigger is order flow. At the failed edge you need aggression on your side: big prints, an imbalance, and CVD turning your way.",
+     "No aggression = no trade."],
+  ex:"Pullback to the failed 4,126 VAH. Big sell bubbles, a sell imbalance, CVD rolling over → short toward the POC.",
+  q:["In V2, what happens if order flow shows no aggression at the failed edge?",["No trade","Enter anyway","Use a wider stop"],0,"The trigger is required."]},
+ {t:"In V1",
+  p:["V1 is built on structure, so order flow is a filter there, not the trigger. In the pullback zone, you want aggression returning in your direction.",
+     "If the tape shows heavy aggression against you right in the zone, skip the trade."],
+  ex:"Pullback into the 61.8% zone on a V1 buy. Huge sell bubbles keep printing and the level is cracking. Skip it, even if a green candle shows up.",
+  q:["On a V1 buy, heavy sell aggression floods the zone. What do you do?",["Skip the trade","Buy more","Remove your stop"],0,"Order flow can veto a V1 entry."]},
+ {t:"Practice before it's live",
+  p:["Order flow takes screen time. Replay sessions on GC and mark every bubble, imbalance and absorption you see at your levels before you trade it live.",
+     "Log whether order flow was present on every trade. After 30 trades, your own data will show you what works."],
+  ex:"Replay 10 New York sessions on GC. Mark each failed edge and what the footprint showed there.",
+  q:["What's the best way to get good at order flow?",["Replay practice plus logging every trade","Trading it live from day one with big size","Watching one video"],0,"Screen time and data."]}
+]}
+];
+
+var DRILL=[
+ {txt:"At the failed VAH, the footprint shows big sell bubbles and a stacked sell imbalance. CVD is rolling over.",a:"sellers",why:"Sellers are aggressive and winning. That's a V2 short trigger."},
+ {txt:"Aggressive selling floods 4,112 for three candles, but price won't break it.",a:"absorb",why:"Effort without result: passive buyers are absorbing the selling."},
+ {txt:"At the failed VAL, big buy bubbles print, there's a stacked buy imbalance and CVD turns up.",a:"buyers",why:"Buyers are aggressive and winning. That's a V2 long trigger."},
+ {txt:"Price pushes to a new high, but CVD makes a lower high and the top tick traded tiny volume.",a:"absorb",why:"This is exhaustion and divergence: buying is running out. Treat it as a warning, not a buy."},
+ {txt:"Price breaks out of value and holds, with buy imbalances stacking and CVD climbing on every push.",a:"buyers",why:"Buyers are in control and price is being accepted higher."},
+ {txt:"Heavy buy aggression hits the 4,126 VAH again and again, but price can't get through.",a:"absorb",why:"Passive sellers are absorbing the buying at the edge."}
+];
+var DRILL_WHY={buyers:"Buyers are aggressive and winning.",sellers:"Sellers are aggressive and winning.",absorb:"Effort without result: someone is absorbing it."};
+var SWAY=[];
+
+
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(v){return Number(v).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});}
+
+/* ---------- drawing candles ---------- */
+var MINT="#3fdc9a", CORAL="#f0736b", MUTE="#9db8b0", GOLD="#e8c468";
+function gen(p,n){
+  var C=[],piv=[],prev=p[0],k=0;
+  var W=[0.6,0.9,1.2,0.8,1.0];
+  for(var j=1;j<p.length;j++){
+    var a=p[j-1],b=p[j],up=b>a;
+    for(var t=0;t<n;t++){
+      var o=prev,c=a+(b-a)*(t+1)/n,w=W[k%5],last=(t===n-1);
+      if(last) c=up?b-1.5:b+1.5;
+      var h=Math.max(o,c)+w,l=Math.min(o,c)-w;
+      if(last){ if(up) h=b; else l=b; }
+      if(j===1&&t===0){ if(up) l=Math.min(l,a); else h=Math.max(h,a); }
+      C.push([o,h,l,c]); prev=c; k++;
+    }
+    piv.push({i:j*n-1,v:b,hi:up});
+  }
+  piv.unshift({i:0,v:p[0],hi:p[1]<p[0]});
+  return {C:C,piv:piv};
+}
+function draw(f,opt){
+  opt=opt||{};
+  var G=f.g&&!f.c?gen(f.g.p,f.g.n):null, C=G?G.C:f.c, piv=G?G.piv:[], n=C.length, notes=f.notes||[], lv=f.lv||[], tags=f.tags||[], hl=f.hl||null;
+  var vals=[]; C.forEach(function(c){vals.push(c[1],c[2]);}); lv.forEach(function(l){vals.push(l.v);});
+  var mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals), pad=(mx-mn)*0.12||2; mx+=pad; mn-=pad;
+  var hasN=notes.length>0, small=opt.small;
+  var slot=small?30:(n>8?26:Math.max(40,Math.min(70,300/n)));
+  var left=small?10:16, plotW=slot*n, right=hasN?40:16;
+  var sw=f.sw||[], W=left+plotW+right, top=small?8:(sw.length?28:16), bottom=(tags.length&&!small)?28:(sw.length?24:10), H=small?120:(f.h||(sw.length?240:210));
+  var ph=H-top-bottom;
+  function y(v){return top+(mx-v)/(mx-mn)*ph;}
+  var bw=Math.max(6,Math.min(22,slot*0.56));
+  var o=['<svg class="fig" viewBox="0 0 '+W.toFixed(0)+' '+H+'" role="img" aria-label="'+esc(opt.label||"Candlestick diagram")+'" style="max-width:'+Math.round(W*1.7)+'px">'];
+  if(f.zone){ o.push('<rect x="'+left+'" y="'+y(f.zone.a)+'" width="'+plotW+'" height="'+(y(f.zone.b)-y(f.zone.a))+'" fill="rgba(232,196,104,.10)"/>'); }
+  lv.forEach(function(l){ var yy=y(l.v);
+    o.push('<line x1="'+(left-6)+'" x2="'+(left+plotW+right-6)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+GOLD+'" stroke-width="1.2" stroke-dasharray="5 4" opacity=".85"/>');
+  });
+  var xs=[];
+  C.forEach(function(c,i){
+    var x=left+slot*i+slot/2; xs.push(x);
+    var col=c[3]>c[0]?MINT:(c[3]<c[0]?CORAL:MUTE), dim=hl&&hl.indexOf(i)<0;
+    var bt=y(Math.max(c[0],c[3])), bb=y(Math.min(c[0],c[3])), bh=Math.max(1.6,bb-bt);
+    o.push('<g opacity="'+(dim?0.32:1)+'"'+(hl&&!dim?' class="glowc"':'')+'>');
+    o.push('<line x1="'+x+'" x2="'+x+'" y1="'+y(c[1])+'" y2="'+y(c[2])+'" stroke="'+col+'" stroke-width="'+(small?1.4:1.8)+'" stroke-linecap="round"/>');
+    o.push('<rect x="'+(x-bw/2)+'" y="'+(bh<=1.6?bt-0.8:bt)+'" width="'+bw+'" height="'+bh+'" rx="2" fill="'+col+'"/>');
+    o.push('</g>');
+    if(tags[i]&&!small) o.push('<text x="'+x+'" y="'+(H-8)+'" class="tg" text-anchor="middle">'+esc(tags[i])+'</text>');
+  });
+  if(f.vw&&!small){ o.push('<polyline fill="none" stroke="#b9a7ff" stroke-width="1.6" stroke-dasharray="2 4" points="'+f.vw.map(function(v,i){return xs[i]+","+y(v);}).join(" ")+'"/>'); }
+  if(f.zz&&piv.length&&!small){ o.push('<polyline fill="none" stroke="rgba(234,245,241,.55)" stroke-width="1.4" stroke-dasharray="4 3" points="'+piv.map(function(p){return xs[p.i]+","+y(p.v);}).join(" ")+'"/>'); }
+  if(sw.length&&!small) piv.forEach(function(p,j){ var t=sw[j]; if(!t) return;
+    var col=/^(HH|HL)/.test(t)?MINT:(/^(LH|LL)/.test(t)?CORAL:"#cfe3dc");
+    o.push('<text x="'+xs[p.i]+'" y="'+(p.hi?y(p.v)-8:y(p.v)+17)+'" text-anchor="middle" class="swl" fill="'+col+'">'+esc(t)+'</text>'); });
+  var legend=[];
+  if(f.bos&&!small){ var use=-1;
+    for(var q4=C.length-1;q4>0;q4--){ if((C[q4][3]-f.bos.v)*(C[q4-1][3]-f.bos.v)<0){ use=q4; break; } }
+    if(use>=0){ var bx=xs[use], by=y(f.bos.v);
+      o.push('<path d="M'+bx+' '+(by-7)+' L'+(bx+7)+' '+by+' L'+bx+' '+(by+7)+' L'+(bx-7)+' '+by+' Z" fill="'+GOLD+'" stroke="#06211a" stroke-width="1.2"/>');
+      legend.push('<li class="bos"><span>◆</span>'+esc(f.bos.t)+': candle closes past the level</li>'); } }
+  if(hasN&&!small){
+    var pts=notes.map(function(nt,ix){
+      var c=C[nt.i], v;
+      switch(nt.on){case "o":v=c[0];break;case "c":v=c[3];break;case "h":v=c[1];break;case "l":v=c[2];break;
+        case "body":v=(c[0]+c[3])/2;break;case "uw":v=(c[1]+Math.max(c[0],c[3]))/2;break;case "lw":v=(c[2]+Math.min(c[0],c[3]))/2;break;default:v=c[3];}
+      var wick=(nt.on==="h"||nt.on==="l"||nt.on==="uw"||nt.on==="lw");
+      return {ax:xs[nt.i]+(wick?1:bw/2),ay:y(v),ly:y(v),bx:xs[nt.i]+bw/2+16,t:nt.t,num:ix+1};
+    });
+    var byY=pts.slice().sort(function(a,b){return a.ly-b.ly;});
+    for(var k=1;k<byY.length;k++){ if(Math.abs(byY[k].bx-byY[k-1].bx)<20&&byY[k].ly-byY[k-1].ly<18) byY[k].ly=byY[k-1].ly+18; }
+    pts.forEach(function(p){
+      p.ly=Math.max(top+8,Math.min(H-bottom-6,p.ly));
+      o.push('<path d="M'+(p.ax+2)+' '+p.ay+' L'+(p.bx-8)+' '+p.ly+'" stroke="rgba(234,245,241,.45)" stroke-width="1" fill="none"/>');
+      o.push('<circle cx="'+p.bx+'" cy="'+p.ly+'" r="8" fill="#eaf5f1"/><text x="'+p.bx+'" y="'+(p.ly+3.6)+'" class="nb" text-anchor="middle">'+p.num+'</text>');
+      legend.push('<li><span>'+p.num+'</span>'+esc(p.t)+'</li>');
+    });
+  }
+  if(f.vw&&!small) legend.push('<li class="vwl"><span></span>VWAP</li>');
+  if(lv.length&&!small) lv.forEach(function(l){ legend.push('<li class="lvl"><span></span>'+esc(l.t)+'</li>'); });
+  o.push('</svg>');
+  return o.join("")+(legend.length?'<ol class="leg">'+legend.join("")+'</ol>':"");
+}
+
+/* ---------- state ---------- */
+var K=CFG.key, S={passed:{}};
+try{var raw=localStorage.getItem(K); if(raw){var ob=JSON.parse(raw); if(ob&&ob.passed) S.passed=ob.passed;}}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function sid(s,k){return s+"."+k;}
+function stageDone(s){return STAGES[s].steps.every(function(_,k){return S.passed[sid(s,k)];});}
+function stageOpen(s){return s===0||stageDone(s-1);}
+function nextStep(){for(var s=0;s<STAGES.length;s++)for(var k=0;k<STAGES[s].steps.length;k++)if(!S.passed[sid(s,k)])return {s:s,k:k};return null;}
+var TOTAL=0; STAGES.forEach(function(st){TOTAL+=st.steps.length;});
+
+var LOCK='<svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>';
+var ARROW='<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#06211a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CHECK='<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#06211a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function paintPath(){
+  var nx=nextStep(), done=Object.keys(S.passed).length;
+  $("pfill").style.width=(done/TOTAL*100)+"%";
+  $("pnum").textContent=done+" of "+TOTAL+" steps";
+  if(nx){
+    var st=STAGES[nx.s].steps[nx.k];
+    $("cont").innerHTML='<span class="ci"><small>'+(done?'Stage '+(nx.s+1)+' · Step '+(nx.k+1)+' of '+STAGES[nx.s].steps.length:'Step 1 · Stage 1 of '+STAGES.length)+'</small><b>'+esc(st.t)+'</b></span><span class="arrow">'+ARROW+'</span>';
+    $("cont").setAttribute("data-s",nx.s); $("cont").setAttribute("data-k",nx.k); $("cont").hidden=false;
+    $("pathtitle").textContent=done?"Pick up where you left off":CFG.startTitle;
+  } else { $("cont").hidden=true; $("pathtitle").textContent=CFG.doneTitle; }
+  $("stages").innerHTML=STAGES.map(function(st,i){
+    var n=st.steps.filter(function(_,k){return S.passed[sid(i,k)];}).length, open=stageOpen(i), dn=n===st.steps.length, cur=nx&&nx.s===i;
+    return '<li><button type="button" class="stage'+(dn?' done':'')+(cur?' cur':'')+'" data-stage="'+i+'"'+(open?'':' disabled')+'>'+
+      '<span class="snum">'+(dn?'✓':(i+1))+'</span><span class="sinfo"><b>'+esc(st.t)+'</b><span>'+esc(st.mod)+' · '+
+      (open?(dn?'Done · tap to review':n+' of '+st.steps.length+' steps'):'Finish stage '+i+' to unlock')+'</span>'+
+      (open?'<span class="sbar2"><i style="width:'+(n/st.steps.length*100)+'%"></i></span>':'')+'</span>'+(open?'':LOCK)+'</button></li>';
+  }).join("");
+}
+
+/* ---------- walk-through ---------- */
+var W={s:0,k:0,wrong:0};
+function shuffled(n,seed){var a=[];for(var i=0;i<n;i++)a.push(i);var x=seed;for(var j=n-1;j>0;j--){x=(x*9301+49297)%233280;var r=Math.floor(x/233280*(j+1));var t=a[j];a[j]=a[r];a[r]=t;}return a;}
+function vidOK(key){var keys=Array.isArray(key)?key:[key];return keys.some(function(k){return !!VIDEOS[k];});}
+function vidHTML(key){
+  var keys=Array.isArray(key)?key:(key?[key]:[]), vs=keys.map(function(k){return VIDEOS[k];}).filter(Boolean);
+  if(!vs.length) return '<span class="soon">Sway\'s walkthrough clip for this lesson is coming soon</span>';
+  return vs.map(function(v){ return '<a class="vid" href="'+v.u+'" target="_blank" rel="noopener"><span class="play"><svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="#06211a"/></svg></span><span>Watch: '+esc(v.t)+' <small>· '+esc(v.src)+'</small></span></a>'; }).join("");
+}
+/* ---------- Sway's two videos per section (Whop course). Paste each Whop lesson link into r (rundown) or w (walkthrough). ---------- */
+function swayHTML(i,kind){
+  var v=(SWAY[i]||{})[kind], r=kind==="r";
+  var lab=r?"Video 1 · Quick rundown":"Video 2 · Full walkthrough", sub=r?"Sway explains what you'll learn in this section":"Watch Sway do it start to finish";
+  var ico='<span class="play"><svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="#1a1405"/></svg></span>';
+  return v?'<a class="sway" href="'+v+'" target="_blank" rel="noopener">'+ico+'<span><b>'+lab+'</b><small>'+sub+'</small></span><span class="sgo">Watch on Whop →</span></a>'
+          :'<div class="sway soonw">'+ico+'<span><b>'+lab+'</b><small>'+sub+' · in the Whop course soon</small></span></div>';
+}
+function openWalk(s,k){W.s=s;W.k=k;W.wrong=0;$("home").hidden=true;$("walk").hidden=false;paintWalk();window.scrollTo({top:0});}
+function closeWalk(){$("walk").hidden=true;$("home").hidden=false;paintPath();window.scrollTo({top:0});}
+function paintWalk(){
+  var stg=STAGES[W.s], st=stg.steps[W.k], id=sid(W.s,W.k), passed=!!S.passed[id], q=st.q;
+  var seed=0; for(var c=0;c<st.t.length;c++) seed+=st.t.charCodeAt(c)*(c+1);
+  var order=shuffled(q[1].length,seed);
+  var dots=stg.steps.map(function(_,i){return '<i class="'+(S.passed[sid(W.s,i)]?'ok':(i===W.k?'now':''))+'"></i>';}).join("");
+  $("walk").innerHTML=
+    '<div class="wtop"><button type="button" class="link" id="wback">← Back to the guide</button><span class="wstage">Stage '+(W.s+1)+' · '+esc(stg.t)+'</span></div>'+
+    '<div class="dots" aria-hidden="true">'+dots+'</div>'+
+    '<span class="wstep">STEP '+(W.k+1)+' OF '+stg.steps.length+'</span>'+
+    '<h2>'+esc(st.t)+'</h2>'+
+    st.p.map(function(p,i){return '<p class="'+(i===0?'def':'para')+'">'+esc(p)+'</p>';}).join("")+
+    (st.fig?'<figure class="figbox">'+draw(st.fig,{label:st.cap||st.t})+(st.cap?'<figcaption>'+esc(st.cap)+'</figcaption>':'')+'</figure>':'')+
+    (st.ex?'<div class="box"><div class="blab">'+esc(CFG.exLab)+'</div><p>'+esc(st.ex)+'</p></div>':'')+
+    (W.k===0&&stg.v&&vidOK(stg.v)?'<div class="row">'+vidHTML(stg.v)+'</div>':'')+
+    '<div class="check"><div class="blab">Quick check</div><p class="cq">'+esc(q[0])+'</p>'+
+      order.map(function(oi,pos){return '<button type="button" class="ans'+(passed&&oi===q[2]?' right':'')+'" data-a="'+oi+'"'+(passed?' disabled':'')+'><span class="k">'+"ABCD"[pos]+'</span>'+esc(q[1][oi])+'</button>';}).join("")+
+      '<p class="fb'+(passed?' ok':'')+'" id="fb">'+(passed?esc(q[3]):'')+'</p></div>'+
+    '<div class="wnav">'+(W.k>0?'<button type="button" class="prev" id="wprev">Back</button>':'')+
+      '<button type="button" class="next" id="wnext"'+(passed?'':' disabled')+'>'+(W.k===stg.steps.length-1?'Finish stage':'Next step')+' →</button></div>';
+}
+function paintDone(){
+  var nxt=W.s+1<STAGES.length?W.s+1:null;
+  $("walk").innerHTML='<div class="done-card"><span class="big">'+CHECK+'</span><span class="eyebrow">Stage '+(W.s+1)+' complete</span><h2>'+esc(STAGES[W.s].t)+'</h2>'+
+    '<p>'+(nxt===null?CFG.doneMsg:'Next up: '+esc(STAGES[nxt].t)+'.')+'</p>'+
+    (nxt!==null?'<button type="button" class="next" id="wnextstage" style="margin:6px auto 0">Start stage '+(nxt+1)+' →</button>':'')+
+    '<button type="button" class="link" id="wback">Back to the guide</button></div>';
+  if(window.ftaCelebrate) ftaCelebrate();
+}
+$("walk").addEventListener("click",function(e){
+  var t=e.target.closest("button"); if(!t) return;
+  if(t.id==="wback"){closeWalk();return;}
+  if(t.id==="wprev"){W.k--;W.wrong=0;paintWalk();window.scrollTo({top:0});return;}
+  if(t.id==="wnext"){ if(W.k<STAGES[W.s].steps.length-1){W.k++;W.wrong=0;paintWalk();}else paintDone(); window.scrollTo({top:0}); return; }
+  if(t.id==="wnextstage"){openWalk(W.s+1,0);return;}
+  if(t.classList.contains("ans")){
+    var q=STAGES[W.s].steps[W.k].q, a=+t.getAttribute("data-a"), fb=$("fb");
+    if(a===q[2]){
+      Array.prototype.forEach.call($("walk").querySelectorAll(".ans"),function(b){b.disabled=true;});
+      t.classList.add("right"); fb.className="fb ok"; fb.textContent="Right. "+q[3];
+      S.passed[sid(W.s,W.k)]=1; save(); $("wnext").disabled=false;
+      var d=$("walk").querySelectorAll(".dots i"); if(d[W.k]) d[W.k].className="ok";
+    } else {
+      W.wrong++; t.classList.add("wrong"); t.disabled=true; fb.className="fb no";
+      fb.textContent=W.wrong>1?"Not quite. Look at the drawing again and reread the first paragraph.":"Not quite. Try again.";
+    }
+  }
+});
+$("cont").addEventListener("click",function(){openWalk(+this.getAttribute("data-s"),+this.getAttribute("data-k"));});
+$("stages").addEventListener("click",function(e){
+  var b=e.target.closest(".stage"); if(!b||b.disabled) return;
+  var i=+b.getAttribute("data-stage"), k=0;
+  for(var j=0;j<STAGES[i].steps.length;j++){ if(!S.passed[sid(i,j)]){k=j;break;} }
+  openWalk(i,k);
+});
+
+/* ---------- drill: name that structure ---------- */
+var D={i:0,score:0,done:0,answered:false};
+function paintDrill(){
+  var d=DRILL[D.i];
+  $("d_fig").innerHTML=(d.f?draw(d.f,{label:"Scenario chart"}):'')+(d.txt?'<p class="dtxt">'+esc(d.txt)+'</p>':'');
+  $("d_n").textContent=""+CFG.drillUnit+" "+(D.i+1)+" of "+DRILL.length+" · score "+D.score+"/"+D.done;
+  $("d_fb").textContent=""; $("d_fb").className="fb"; D.answered=false;
+  Array.prototype.forEach.call($("d_opts").querySelectorAll("button"),function(b){b.disabled=false;b.className="ans";});
+  $("d_next").hidden=true;
+}
+$("d_opts").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||D.answered) return;
+  var d=DRILL[D.i], pick=b.getAttribute("data-a"); D.answered=true; D.done++;
+  Array.prototype.forEach.call($("d_opts").querySelectorAll("button"),function(x){x.disabled=true; if(x.getAttribute("data-a")===d.a) x.classList.add("right");});
+  if(pick===d.a){ D.score++; $("d_fb").className="fb ok"; $("d_fb").textContent="Right. "+(d.why||DRILL_WHY[d.a]); }
+  else { b.classList.add("wrong"); $("d_fb").className="fb no"; $("d_fb").textContent="Not this time. "+(d.why||DRILL_WHY[d.a]); }
+  $("d_n").textContent=CFG.drillUnit+" "+(D.i+1)+" of "+DRILL.length+" · score "+D.score+"/"+D.done;
+  $("d_next").hidden=false; $("d_next").textContent=D.i<DRILL.length-1?"Next "+CFG.drillUnit.toLowerCase()+" →":"Start again ↺";
+});
+$("d_next").addEventListener("click",function(){ if(D.i<DRILL.length-1) D.i++; else {D.i=0;D.score=0;D.done=0;} paintDrill(); });
+
+$("count").textContent=TOTAL+" steps · "+STAGES.length+" lessons";
+paintPath(); if($("d_fig")&&DRILL.length) paintDrill();
+
+/* ---------- deep link: #stage-N opens that stage (used by the Whop lessons) ---------- */
+function stageFromHash(){var m=/^#stage-(\d+)$/.exec(location.hash||"");if(!m)return -1;var i=+m[1]-1;return (i>=0&&i<STAGES.length)?i:-1;}
+function openStageHash(){var i=stageFromHash();if(i<0)return;var k=0;for(var j=0;j<STAGES[i].steps.length;j++){if(!S.passed[sid(i,j)]){k=j;break;}}openWalk(i,k);}
+openStageHash();window.addEventListener("hashchange",openStageHash);
+})();
+
+</script>
+
+<!-- FTA celebrate: confetti + rotating message when a stage is completed -->
+<style>
+.cheer{margin:6px auto 14px;max-width:34ch;font-size:1.05rem;font-weight:700;line-height:1.45;color:var(--fg,#eaf5f1);
+  background:linear-gradient(90deg,rgba(63,220,154,.12),rgba(63,220,154,.04));border:1px solid rgba(63,220,154,.3);border-radius:14px;padding:12px 16px;
+  animation:cheerIn .6s cubic-bezier(.2,.8,.2,1.2) both}
+.cheer b{color:var(--mint,#3fdc9a)}
+@keyframes cheerIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+#ftaConfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+</style>
+<script>
+(function(){
+  var LINES=[
+    "Look how far you've come. One more section mastered. Keep going.",
+    "Section complete. This is what showing up looks like. On to the next.",
+    "You're building something real. Be proud of this one, then keep moving.",
+    "Another piece of the foundation, locked in. Take a breath, then keep climbing.",
+    "Remember when this felt new? Now you know it. On to the next.",
+    "Steady progress beats fast progress. You're doing it. Keep moving."
+  ];
+  var COLORS=["#3fdc9a","#ffd166","#ef476f","#4cc9f0","#b388ff","#ff9f1c","#ffffff","#06d6a0"];
+  function nextLine(){
+    var i=0; try{ i=(+localStorage.getItem("fta-cheer-i")||0); localStorage.setItem("fta-cheer-i",String((i+1)%LINES.length)); }catch(e){ i=Math.floor(Math.random()*LINES.length); }
+    return LINES[i%LINES.length];
+  }
+  function confetti(){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var old=document.getElementById("ftaConfetti"); if(old) old.remove();
+    var c=document.createElement("canvas"); c.id="ftaConfetti"; document.body.appendChild(c);
+    var x=c.getContext("2d"), dpr=Math.min(window.devicePixelRatio||1,2), W=innerWidth, H=innerHeight;
+    c.width=W*dpr; c.height=H*dpr; x.scale(dpr,dpr);
+    var P=[], n=W<600?110:180;
+    for(var i=0;i<n;i++){
+      var fromLeft=i%2===0;
+      P.push({x:fromLeft?-10:W+10, y:H*0.75+Math.random()*H*0.2,
+        vx:(fromLeft?1:-1)*(4+Math.random()*7), vy:-(9+Math.random()*9),
+        w:6+Math.random()*7, h:8+Math.random()*10, r:Math.random()*6.28, vr:(Math.random()-.5)*.35,
+        col:COLORS[i%COLORS.length], round:Math.random()<.3});
+    }
+    var t0=performance.now();
+    (function frame(t){
+      var age=(t-t0)/1000; x.clearRect(0,0,W,H);
+      P.forEach(function(p){
+        p.vy+=0.32; p.vx*=0.985; p.vy*=0.985; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+        x.save(); x.globalAlpha=Math.max(0,1-Math.max(0,age-2.6)/0.8); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.col;
+        if(p.round){x.beginPath();x.arc(0,0,p.w/2,0,6.28);x.fill();} else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3)));
+        x.restore();
+      });
+      if(age<3.4) requestAnimationFrame(frame); else c.remove();
+    })(t0);
+  }
+  window.ftaCelebrate=function(){
+    var card=document.querySelector(".done-card");
+    if(card && !card.querySelector(".cheer")){
+      var p=document.createElement("p"); p.className="cheer"; p.textContent=nextLine();
+      var h=card.querySelector("h2"); if(h) h.insertAdjacentElement("afterend",p); else card.prepend(p);
+    }
+    confetti();
+  };
+})();
+</script>
+</body></html>

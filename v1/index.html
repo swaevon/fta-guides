@@ -382,7 +382,7 @@ ol.leg li.vwl{color:#b9a7ff}
       <span class="eyebrow">Before every trade</span>
       <h2 class="h2">The V1 checklist</h2>
       <dl class="pdl">
-        <dt>1</dt><dd>It's between 9:15 and 11:30 AM ET.</dd>
+        <dt>1</dt><dd>It's between 9:15 AM and 12:00 PM ET.</dd>
         <dt>2</dt><dd>No red-folder news within 15 minutes, and it isn't a bank holiday.</dd>
         <dt>3</dt><dd>Pre-market done: levels marked, bias set.</dd>
         <dt>4</dt><dd>Structure is clean, with clear swing points.</dd>
@@ -429,15 +429,15 @@ var STAGES=[
 /* 1 */
 {t:"Daily Routine",mod:"V1 · Step 1",steps:[
  {t:"The V1 morning",
-  p:["V1 runs on the same morning every day: up at 8:30 AM ET, at the desk by 9:00, pre-market analysis from 9:00 to 9:15, and trading from 9:15 to 11:30 AM ET only.",
-     "After the session you journal every trade. Done at 11:30, win or lose."],
-  ex:"8:30 wake up → 9:00 desk → 9:00–9:15 pre-market → 9:15–11:30 trade → journal.",
-  q:["What is the V1 trading window?",["9:15–11:30 AM ET","8:00 AM–4:00 PM ET","Whenever price looks good"],0,"9:15 to 11:30 AM ET only. Outside that window there is no V1 trade."]},
+  p:["V1 runs on the same morning every day: up at 8:30 AM ET, at the desk by 9:00, pre-market analysis from 9:00 to 9:15, and trading from 9:15 AM to 12:00 PM ET only.",
+     "After the session you journal every trade. Done at 12:00, win or lose."],
+  ex:"8:30 wake up → 9:00 desk → 9:00–9:15 pre-market → 9:15–12:00 trade → journal.",
+  q:["What is the V1 trading window?",["9:15 AM–12:00 PM ET","8:00 AM–4:00 PM ET","Whenever price looks good"],0,"9:15 AM to 12:00 PM ET only. Outside that window there is no V1 trade."]},
  {t:"Why the same routine every day",
   p:["Consistency is the edge. When the routine never changes, the only thing left to judge is the chart, not your mood or your schedule.",
-     "The 9:15–11:30 window is when New York volume is in and the moves are cleanest. After that, gold tends to slow down and chop."],
-  ex:"A setup shows up at 12:10 PM. It looks perfect. It's outside the window, so it's not a V1 trade.",
-  q:["A perfect-looking setup forms at 12:10 PM ET. What do you do?",["Take it, it looks perfect","Skip it, it's outside the window","Take it with half size"],1,"The window is a rule, not a suggestion. Done at 11:30."]}
+     "The 9:15–12:00 window is when New York volume is in and the moves are cleanest. After that, gold tends to slow down and chop."],
+  ex:"A setup shows up at 12:20 PM. It looks perfect. It's outside the window, so it's not a V1 trade.",
+  q:["A perfect-looking setup forms at 12:20 PM ET. What do you do?",["Take it, it looks perfect","Skip it, it's outside the window","Take it with half size"],1,"The window is a rule, not a suggestion. Done at 12:00."]}
 ]},
 /* 2 */
 {t:"Pre-Market Analysis",mod:"V1 · Step 2",steps:[
@@ -467,7 +467,7 @@ var STAGES=[
   p:["For red-folder news, there are no trades 15 minutes before and 15 minutes after the release. You don't skip the whole day, just that window.",
      "If you're already in a trade when the window opens, manage it by your rules. Don't open anything new."],
   ex:"Red-folder news at 10:00 AM → no new trades from 9:45 to 10:15. Before and after that, you're OK to trade.",
-  q:["Red-folder news is at 10:00 AM. When can't you open a trade?",["9:45–10:15","All day","9:00–11:30"],0,"15 minutes before and 15 minutes after the release."]}
+  q:["Red-folder news is at 10:00 AM. When can't you open a trade?",["9:45–10:15","All day","9:00–12:00"],0,"15 minutes before and 15 minutes after the release."]}
 ]},
 /* 4 */
 {t:"Clean Structure + VWAP",mod:"V1 · Step 4",steps:[
@@ -591,7 +591,7 @@ var STAGES=[
   p:["V1 has no fixed target. You let winners run and cut losers. The trailing stop takes you out when the trend finally breaks.",
      "No adding size mid-trade. One entry, one stop, one trail."],
   ex:"You trail under each higher low. Price runs to 4,168, then breaks the last higher low at 4,150. You're out at 4,150 in profit.",
-  q:["When does a V1 winner close?",["When the trailing stop gets hit","At exactly 2R every time","At 11:30 no matter what"],0,"No fixed target. The trail decides."]}
+  q:["When does a V1 winner close?",["When the trailing stop gets hit","At exactly 2R every time","At 12:00 no matter what"],0,"No fixed target. The trail decides."]}
 ]},
 /* 10 */
 {t:"Risk + Daily Limit",mod:"V1 · Step 10",steps:[
@@ -616,7 +616,7 @@ var STAGES=[
 var DRILL=[
  {txt:"10:05 AM. 1-hour and 5-minute both above VWAP with clean higher highs and lows. A 5-minute body closed above the last swing high, two red candles pulled back into 61.8%, and a strong green engulfing candle just closed inside the zone.",a:"take",why:"Every box is ticked: window, VWAP agreement, BOS, pullback, zone, engulfing close."},
  {txt:"9:50 AM. Clean uptrend above VWAP. Price wicked above the last swing high but the 5-minute closed back under it.",a:"skip",why:"A wick is not a break of structure. Wait for a body close."},
- {txt:"11:45 AM. A textbook pullback into 61.8% with an engulfing close.",a:"skip",why:"It's outside the 9:15–11:30 window."},
+ {txt:"12:15 PM. A textbook pullback into 61.8% with an engulfing close.",a:"skip",why:"It's outside the 9:15–12:00 window."},
  {txt:"9:40 AM. The 1-hour is above VWAP, but the 5-minute is below VWAP and making lower lows.",a:"skip",why:"Timeframes disagree = no trade."},
  {txt:"10:20 AM. Red-folder news is at 10:30. Your setup is perfect.",a:"skip",why:"No new trades 15 minutes before or after red-folder news."},
  {txt:"9:30 AM. Your first trade lost at 9:20. A second clean setup appears.",a:"skip",why:"First trade loses = done for the day."},
